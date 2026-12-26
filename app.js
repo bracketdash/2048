@@ -72,12 +72,12 @@
 
   /** Auto: make the best slide, again and again. It needs the new tiles put in for it. */
   const player = Playset.autoplay($("autoplay"), {
-    rate: () => rate(),
+    rate: () => Playset.speed.rate(),
     step() {
       if (!ranked) return 30; // still thinking, or waiting for a tile
       if (!ranked.moves.length) return undefined;
       slide(ranked.moves[0].dir);
-      return 420 + (THINK + 30) * rate(); // (it thinks as long at any speed)
+      return 420 + (THINK + 30) * Playset.speed.rate(); // (it thinks as long at any speed)
     },
     onChange(on) {
       if (on && !auto) { auto = true; save(); }
@@ -347,8 +347,6 @@
   /* ---------- showing a slide happen ---------- */
 
   let moving = [], ghosts = [];
-  const rate = () => window.AnimationSpeed?.rate() ?? 1;
-  const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /** Stop what's playing: the board is up to date already, so it's just drawn as it is. */
   function stopMoving() {
@@ -361,8 +359,8 @@
 
   /** Slide each tile in from the square it left. The board is already drawn as it ends up. */
   function animate(steps, added) {
-    if (still()) return;
-    const time = 170 / rate(), joins = new Set();
+    if (Playset.calm()) return;
+    const time = 170 / Playset.speed.rate(), joins = new Set();
     for (const { from, to, power, joined } of steps) {
       const real = squares[to].querySelector(".tile");
       const x = squares[from].offsetLeft - squares[to].offsetLeft, y = squares[from].offsetTop - squares[to].offsetTop;
@@ -396,8 +394,8 @@
 
   /** A new tile grows into its square. */
   function pop(at, delay) {
-    if (still()) return;
-    moving.push(squares[at].querySelector(".tile").animate([{ transform: "scale(0)" }, { transform: "none" }], { duration: 150 / rate(), delay, easing: "ease-out", fill: "backwards" }));
+    if (Playset.calm()) return;
+    moving.push(squares[at].querySelector(".tile").animate([{ transform: "scale(0)" }, { transform: "none" }], { duration: 150 / Playset.speed.rate(), delay, easing: "ease-out", fill: "backwards" }));
   }
 
   /* ---------- controls ---------- */
